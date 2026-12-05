@@ -49,6 +49,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+fix/portfolio-design-and-logo
+      { title: "Alafi Baramme — Codecontenu" },
+      { name: "description", content: "Portfolio d'Alafi Baramme, créateur de contenu et développeur." },
+      { name: "author", content: "Codecontenu" },
+      { property: "og:title", content: "Alafi Baramme — Codecontenu" },
+      { property: "og:description", content: "Portfolio d'Alafi Baramme, créateur de contenu et développeur." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#f7f8ff" },
+    ],
+    links: [
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=JetBrains+Mono&family=Space+Grotesk:wght@400;500;700&display=swap" },
       { title: "Codecontenu — Alafi Baramme" },
       { name: "description", content: "Portfolio d'Alafi Baramme, créateur de contenu et développeur web." },
       { name: "author", content: "Alafi Baramme" },
@@ -59,6 +76,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+  main
       { rel: "icon", type: "image/svg+xml", href: "/codecontenu-logo.svg" },
     ],
   }),

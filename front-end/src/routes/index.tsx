@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+ fix/portfolio-design-and-logo
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Code2, Video, Sparkles, Mail } from "lucide-react";
+
+import videoAsset from "@/assets/codecontenu_presentation.mp4.asset.json";
+import { checkApiHealth } from "@/lib/api";
+        
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent } from "react";
 import { ArrowUpRight, ArrowLeft, ArrowRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
+ main
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -172,6 +180,27 @@ function Index() {
   };
 
   return (
+fix/portfolio-design-and-logo
+    <main className="site-shell min-h-screen bg-background text-foreground">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 font-mono text-sm">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="size-10 shrink-0 overflow-hidden rounded-xl border-2 border-foreground shadow-[3px_3px_0_var(--color-primary)]">
+            <img
+              src="/codecontenu-logo.svg"
+              alt="Logo Codecontenu : cœur en boucle bleu et violet"
+              className="size-full object-cover"
+            />
+          </span>
+          <span className="font-bold">codecontenu</span>
+        </Link>
+        <div className="flex gap-6 text-muted-foreground">
+          <a href="#videos" className="hover:text-primary">vidéos</a>
+          <a href="#projets" className="hidden hover:text-primary sm:inline">projets</a>
+          <a href="#services" className="hover:text-primary">services</a>
+          <a href="#boutique" className="hidden hover:text-primary sm:inline">boutique</a>
+          <a href="#liens" className="hover:text-primary">liens</a>
+        </div>
+      </nav>
     <main className="site-shell">
       <header className="site-header">
         <nav className="nav-wrap" aria-label="Navigation principale">
@@ -188,6 +217,7 @@ function Index() {
           <a className="nav-contact" href={"mailto:" + EMAIL}>Me contacter <ArrowUpRight size={16} /></a>
         </nav>
       </header>
+main
 
       <section className="hero-section">
         <div className="content-width hero-grid">
@@ -373,7 +403,13 @@ function Index() {
           <div className="social-list">{socials.map(({ name, handle, url, Icon }) => <a href={url} key={name} target="_blank" rel="noreferrer"><Icon size={17} /><span>{name}</span><small>{handle}</small><ArrowUpRight size={15} /></a>)}</div>
         </div>
       </section>
-
+fix/portfolio-design-and-logo
+      <footer className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-6 py-10 font-mono text-sm text-muted-foreground">
+        <span className="size-8 shrink-0 overflow-hidden rounded-lg border-2 border-foreground shadow-[2px_2px_0_var(--color-primary)]">
+          <img src="/codecontenu-logo.svg" alt="" className="size-full object-cover" />
+        </span>
+        <span>© 2026 Alafi Baramme · Codecontenu</span>
+      </footer>
       <footer className="site-footer"><div className="content-width footer-inner"><Link to="/" className="footer-brand"><img src="/codecontenu-logo.svg" alt="" /> codecontenu.</Link><span>© {new Date().getFullYear()} Alafi Baramme. Tous droits réservés.</span><a href={GITHUB} target="_blank" rel="noreferrer">Code source <ArrowUpRight size={14} /></a></div></footer>
       {selectedProject && (
         <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProject(null); }}>
@@ -391,7 +427,7 @@ function Index() {
             </div>
           </section>
         </div>
-      )}
+      )} main
     </main>
   );
 }
