@@ -8,12 +8,14 @@ import { checkApiHealth } from "@/lib/api";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Codecontenu — Alafi Baramme | Créateur & développeur" },
-      { name: "description", content: "Le portfolio d'Alafi Baramme : développement web, création de contenu et projets numériques." },
-      { property: "og:title", content: "Codecontenu — Alafi Baramme" },
-      { property: "og:description", content: "Développement web, création de contenu et projets numériques." },
+      { title: "Alafi Baramme | Développeur web & créateur de contenu — Codecontenu" },
+      { name: "description", content: "Découvrez le portfolio d'Alafi Baramme : développement web, applications, création de contenu et projets numériques." },
+      { name: "keywords", content: "Alafi Baramme, Codecontenu, développeur web, création de contenu, portfolio, applications web" },
+      { property: "og:title", content: "Alafi Baramme | Développeur web & créateur de contenu" },
+      { property: "og:description", content: "Développement web, applications et création de contenu : découvrez les projets de Codecontenu." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: "https://codecontenu4.netlify.app/" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
