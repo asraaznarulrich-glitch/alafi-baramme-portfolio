@@ -293,9 +293,9 @@ function Index() {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
               const fanOrder = [0, -1, 1, -2, 2, 3];
               const position = fanOrder[relativeIndex] ?? relativeIndex;
-              const fanX = position * (isMobileDeck ? 28 : 76);
-              const fanY = Math.abs(position) * (isMobileDeck ? 4 : 10);
-              const fanRotation = position * (isMobileDeck ? 5 : 7);
+              const fanX = position * (isMobileDeck ? 22 : 76);
+              const fanY = Math.abs(position) * (isMobileDeck ? 5 : 10);
+              const fanRotation = position * (isMobileDeck ? 4 : 7);
               const x = fanX;
               const y = fanY;
               const rotation = fanRotation;
