@@ -1078,3 +1078,34 @@ main
     transition: none !important;
   }
 }
+
+
+/* Présentation finale des projets : éventail fixe, sans orbite automatique */
+.projects-section .project-deck.project-orbit,
+.projects-section .project-deck {
+  height: 500px !important;
+  overflow: visible;
+}
+.projects-section .project-deck-card {
+  top: 4px !important;
+  left: calc(50% - 150px) !important;
+  width: 300px !important;
+  height: 420px !important;
+  transform-origin: 50% 92% !important;
+  transition: transform 900ms cubic-bezier(.2,.72,.2,1), box-shadow 700ms ease !important;
+}
+.projects-section .project-deck-card:not(.is-front) .project-description,
+.projects-section .project-deck-card:not(.is-front) .tag-list,
+.projects-section .project-deck-card:not(.is-front) .project-footer {
+  opacity: 0 !important;
+}
+@media (max-width: 600px) {
+  .projects-section .project-deck { height: 410px !important; }
+  .projects-section .project-deck-card {
+    top: 5px !important;
+    left: calc(50% - 105px) !important;
+    width: 210px !important;
+    height: 360px !important;
+    padding: 20px !important;
+  }
+}
