@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent } from "react";
-import { ArrowUpRight, ArrowLeft, ArrowRight, Pause, Play, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
+import { ArrowUpRight, ArrowLeft, ArrowRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,7 +90,6 @@ const questions = [
 function Index() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
   const [isProjectsSpread, setIsProjectsSpread] = useState(false);
@@ -133,23 +132,19 @@ function Index() {
 
   useEffect(() => {
     const section = document.getElementById("projets");
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!section) return;
 
-    let lastY = window.scrollY;
     let ticking = false;
     const update = () => {
       const rect = section.getBoundingClientRect();
-      const movingDown = window.scrollY > lastY;
-      lastY = window.scrollY;
+      const triggerLine = window.innerHeight * 0.68;
+      const leaveLine = window.innerHeight * 0.12;
 
-      // On approche en descendant : les cartes se déploient vers le bas.
-      if (movingDown && rect.top < window.innerHeight * 0.72 && rect.bottom > window.innerHeight * 0.22) {
-        setIsProjectsSpread(true);
-      }
-      // Dès que le visiteur remonte, le paquet se reforme en éventail.
-      if (!movingDown && rect.top < window.innerHeight * 0.9) {
-        setIsProjectsSpread(false);
-      }
+      // Le paquet se distribue dès que la section entre dans la zone de lecture.
+      // La même mesure est utilisée dans les deux sens : en remontant,
+      // les cartes reprennent donc naturellement leur éventail.
+      const shouldSpread = rect.top <= triggerLine && rect.bottom > leaveLine;
+      setIsProjectsSpread((current) => current === shouldSpread ? current : shouldSpread);
       ticking = false;
     };
     const onScroll = () => {
@@ -158,35 +153,15 @@ function Index() {
         ticking = true;
       }
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     update();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const projectsSection = document.getElementById("projets");
-    if (!projectsSection || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let isVisible = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries.some((entry) => entry.isIntersecting);
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(projectsSection);
-
-    const rotation = window.setInterval(() => {
-      if (isAutoPlaying && !document.hidden && isVisible) {
-        setActiveProjectIndex((current) => (current + 1) % projects.length);
-      }
-    }, 5000);
-
     return () => {
-      observer.disconnect();
-      window.clearInterval(rotation);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, [isAutoPlaying]);
+  }, []);
 
   const showPreviousProject = () => setActiveProjectIndex((current) => (current - 1 + projects.length) % projects.length);
   const showNextProject = () => setActiveProjectIndex((current) => (current + 1) % projects.length);
@@ -296,10 +271,9 @@ function Index() {
             <div className="deck-pagination" aria-label="Choisir un projet">
               {projects.map((project, index) => <button key={project.name} type="button" className={`deck-dot${index === activeProjectIndex ? " is-active" : ""}`} onClick={() => setActiveProjectIndex(index)} aria-label={`Afficher le projet ${project.name}`} aria-current={index === activeProjectIndex ? "true" : undefined} />)}
             </div>
-            <button type="button" className="deck-arrow deck-play" onClick={() => setIsAutoPlaying((playing) => !playing)} aria-label={isAutoPlaying ? "Mettre en pause le défilement" : "Reprendre le défilement"}>{isAutoPlaying ? <Pause size={17} /> : <Play size={17} />}</button>
             <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
           </div>
-          <p className="project-deck-hint"><span className="project-deck-indicator" /> {isAutoPlaying ? "Défilement automatique · toutes les 5 secondes" : "Défilement en pause · navigation manuelle"} · Glisse pour explorer</p>
+          <p className="project-deck-hint"><span className="project-deck-indicator" /> Les cartes suivent ton défilement · Glisse pour explorer</p>
           <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
         </div>
       </section>
