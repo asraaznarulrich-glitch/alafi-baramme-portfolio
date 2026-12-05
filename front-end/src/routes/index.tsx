@@ -227,18 +227,19 @@ function Index() {
             </button>
             {isMenuOpen && (
               <div className="center-menu-panel" id="portfolio-main-menu">
+                <a href="#accueil" onClick={() => setIsMenuOpen(false)}>Accueil <span>00</span></a>
                 <a href="#presentation" onClick={() => setIsMenuOpen(false)}>À propos <span>01</span></a>
                 <a href="#projets" onClick={() => setIsMenuOpen(false)}>Projets réalisés <span>02</span></a>
-                <a href="#services" onClick={() => setIsMenuOpen(false)}>Services <span>03</span></a>
-                <a href="#liens" onClick={() => setIsMenuOpen(false)}>Réseaux & liens <span>04</span></a>
-                <a href={`mailto:${EMAIL}`} onClick={() => setIsMenuOpen(false)}>Me contacter <ArrowUpRight size={15} /></a>
+                <a href="#video" onClick={() => setIsMenuOpen(false)}>Présentation vidéo <span>03</span></a>
+                <a href="#services" onClick={() => setIsMenuOpen(false)}>Services <span>04</span></a>
+                <a href="#liens" onClick={() => setIsMenuOpen(false)}>Contact & réseaux <span>05</span></a>
               </div>
             )}
           </div>
           <a className="nav-contact" href={`mailto:${EMAIL}`}>Me contacter <ArrowUpRight size={16} /></a>
         </nav>
       </header>
-      <section className="hero-section">
+      <section id="accueil" className="hero-section">
         <div className="content-width hero-grid">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> CRÉATION · CODE · TRANSMISSION</div>
@@ -341,7 +342,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="video-section">
+      <section id="video" className="video-section">
         <div className="content-width video-grid">
           <div className="video-copy">
             <p className="section-kicker">03 — EN IMAGES</p>
