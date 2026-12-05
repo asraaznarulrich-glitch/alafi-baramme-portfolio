@@ -575,3 +575,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .project-deck-card { transition: none !important; }
   .project-deck-indicator { animation: none !important; }
 }
+
+
+/* Performance mobile: limiter les recalculs et les animations hors écran */
+.project-deck-card { will-change: auto; }
+.project-deck-card:not(.is-front) { box-shadow: 0 8px 18px rgba(34,43,91,.08); }
+.project-deck-indicator { animation: none; }
+@media (max-width: 600px) {
+  .project-deck-card { transition-duration: 650ms; }
+}
