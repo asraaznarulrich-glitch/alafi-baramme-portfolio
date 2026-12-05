@@ -681,3 +681,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .projects-section.is-spread .project-deck-card,
   .project-deck-controls, .project-deck-hint { transition: none !important; }
 }
+
+.projects-section.is-spread .project-deck-card:not(.is-front) {
+  pointer-events: auto;
+  user-select: auto;
+}
+.projects-section.is-spread .project-deck-card:not(.is-front) .project-description,
+.projects-section.is-spread .project-deck-card:not(.is-front) .tag-list,
+.projects-section.is-spread .project-deck-card:not(.is-front) .project-footer {
+  opacity: 1;
+  transition: opacity 350ms ease;
+}
