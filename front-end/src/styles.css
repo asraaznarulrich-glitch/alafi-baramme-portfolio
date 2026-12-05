@@ -729,3 +729,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .projects-section .project-deck-card,
   .projects-section .section-heading { transition: none !important; }
 }
+
+
+/* Animation pilotée directement par la progression du défilement */
+.projects-section .section-heading {
+  transition: opacity 80ms linear, transform 80ms linear, max-height 80ms linear, margin-bottom 80ms linear;
+}
+.projects-section .project-deck {
+  transition: height 80ms linear;
+}
+.projects-section .project-deck-card {
+  transition: box-shadow 250ms ease;
+}
+.projects-section .project-deck-card:hover {
+  box-shadow: 0 26px 55px rgba(34,43,91,.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-section .section-heading,
+  .projects-section .project-deck,
+  .projects-section .project-deck-card {
+    transition: none !important;
+  }
+}
