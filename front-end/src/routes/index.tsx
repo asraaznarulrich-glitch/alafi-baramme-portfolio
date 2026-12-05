@@ -105,8 +105,6 @@ function Index() {
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
   const [projectScrollProgress, setProjectScrollProgress] = useState(0);
-  const [isProjectsVisible, setIsProjectsVisible] = useState(false);
-  const probabilityProjectIndex = projects.findIndex((project) => project.name === "Application de la probabilité");
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
@@ -173,25 +171,6 @@ function Index() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-
-  useEffect(() => {
-    const section = document.getElementById("projets");
-    if (!section) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsProjectsVisible(entry.isIntersecting),
-      { threshold: 0.18 }
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isProjectsVisible || activeProjectIndex === probabilityProjectIndex) return;
-    const interval = window.setInterval(() => {
-      setActiveProjectIndex((current) => current === probabilityProjectIndex ? current : (current + 1) % projects.length);
-    }, 10000);
-    return () => window.clearInterval(interval);
-  }, [isProjectsVisible, activeProjectIndex, probabilityProjectIndex]);
 
   const showPreviousProject = () => setActiveProjectIndex((current) => (current - 1 + projects.length) % projects.length);
   const showNextProject = () => setActiveProjectIndex((current) => (current + 1) % projects.length);
@@ -286,22 +265,25 @@ function Index() {
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className={`project-deck project-orbit${isProjectsVisible ? " is-running" : ""}`} aria-label="Galerie circulaire des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if ((event.key === " " || event.key === "Enter") && projects[activeProjectIndex].url) { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
+          <div className="project-deck" aria-label="Galerie circulaire des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if ((event.key === " " || event.key === "Enter") && projects[activeProjectIndex].url) { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
             {projects.map((project, index) => {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
-              const angle = (relativeIndex / projects.length) * Math.PI * 2 - Math.PI / 2;
-              const radiusX = isMobileDeck ? 118 : 390;
-              const radiusY = isMobileDeck ? 205 : 275;
-              const x = Math.cos(angle) * radiusX;
-              const y = Math.sin(angle) * radiusY;
+              const fanOrder = [0, -1, 1, -2, 2, 3];
+              const position = fanOrder[relativeIndex] ?? relativeIndex;
+              const fanX = position * (isMobileDeck ? 28 : 76);
+              const fanY = Math.abs(position) * (isMobileDeck ? 4 : 10);
+              const fanRotation = position * (isMobileDeck ? 5 : 7);
+              const x = fanX;
+              const y = fanY;
+              const rotation = fanRotation;
               return (
                 <article
-                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}${index === probabilityProjectIndex ? " is-target" : ""}`}
+                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}`}
                   key={project.name}
                   style={{
                     zIndex: relativeIndex === 0 ? 20 : 10 - Math.round(Math.abs(Math.cos(angle)) * 5),
-                    transform: `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0)`,
-                    pointerEvents: "auto",
+                    transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`,
+                    pointerEvents: relativeIndex === 0 ? "auto" : "none",
                   }}
                   aria-hidden={relativeIndex !== 0}
                   role={project.url ? "link" : "group"}
@@ -337,7 +319,7 @@ function Index() {
             </div>
             <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
           </div>
-          <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les projets tournent lentement · Un projet toutes les 10 secondes</p>
+          <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les projets sont présentés en éventail · Glisse ou utilise les flèches pour explorer</p>
           <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
         </div>
       </section>
