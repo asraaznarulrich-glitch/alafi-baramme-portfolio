@@ -92,7 +92,7 @@ function Index() {
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
-  const [isProjectsSpread, setIsProjectsSpread] = useState(false);
+  const [projectScrollProgress, setProjectScrollProgress] = useState(0);
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
@@ -137,14 +137,10 @@ function Index() {
     let ticking = false;
     const update = () => {
       const rect = section.getBoundingClientRect();
-      const triggerLine = window.innerHeight * 0.68;
-      const leaveLine = window.innerHeight * 0.12;
-
-      // Le paquet se distribue dès que la section entre dans la zone de lecture.
-      // La même mesure est utilisée dans les deux sens : en remontant,
-      // les cartes reprennent donc naturellement leur éventail.
-      const shouldSpread = rect.top <= triggerLine && rect.bottom > leaveLine;
-      setIsProjectsSpread((current) => current === shouldSpread ? current : shouldSpread);
+      const start = window.innerHeight * 0.72;
+      const finish = window.innerHeight * 0.16;
+      const progress = Math.max(0, Math.min(1, (start - rect.top) / (start - finish)));
+      setProjectScrollProgress((current) => Math.abs(current - progress) < 0.004 ? current : progress);
       ticking = false;
     };
     const onScroll = () => {
@@ -234,13 +230,13 @@ function Index() {
         </div>
       </section>
 
-      <section id="projets" className={`section-block projects-section${isProjectsSpread ? " is-spread" : ""}`}>
+      <section id="projets" className="section-block projects-section" style={{ "--project-progress": projectScrollProgress } as React.CSSProperties}>
         <div className="content-width">
-          <div className="section-heading">
+          <div className="section-heading" style={{ opacity: 1 - projectScrollProgress, transform: `translateY(${-28 * projectScrollProgress}px)`, maxHeight: `${180 * (1 - projectScrollProgress)}px`, marginBottom: `${34 * (1 - projectScrollProgress)}px`, overflow: "hidden", pointerEvents: projectScrollProgress > 0.92 ? "none" : "auto" }}>
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className="project-deck" aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
+          <div className="project-deck" style={{ height: `${455 + 390 * projectScrollProgress}px` }} aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
             {projects.map((project, index) => {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
               const center = (projects.length - 1) / 2;
@@ -251,7 +247,17 @@ function Index() {
                   key={project.name}
                   style={{
                     zIndex: projects.length - relativeIndex,
-                    transform: `translateX(${position * (isMobileDeck ? 48 : 215)}px) translateY(${Math.abs(position) * 5}px) rotate(${position * (isMobileDeck ? 7 : 4)}deg)`,
+                    transform: (() => {
+                      const cardProgress = Math.max(0, Math.min(1, (projectScrollProgress - relativeIndex * 0.105) / 0.58));
+                      const fanX = position * (isMobileDeck ? 48 : 215);
+                      const fanY = Math.abs(position) * 5;
+                      const fanRotation = position * (isMobileDeck ? 7 : 4);
+                      const dropY = index * (isMobileDeck ? 78 : 92);
+                      const x = fanX * (1 - cardProgress);
+                      const y = fanY * (1 - cardProgress) + dropY * cardProgress;
+                      const rotation = fanRotation * (1 - cardProgress);
+                      return `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`;
+                    })(),
                   }}
                   aria-hidden={relativeIndex !== 0}
                 >
@@ -273,7 +279,7 @@ function Index() {
             </div>
             <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
           </div>
-          <p className="project-deck-hint"><span className="project-deck-indicator" /> Les cartes suivent ton défilement · Glisse pour explorer</p>
+          <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les cartes suivent ton défilement · Glisse pour explorer</p>
           <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
         </div>
       </section>
