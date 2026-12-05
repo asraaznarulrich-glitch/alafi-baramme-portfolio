@@ -392,7 +392,6 @@ function Index() {
           <div className="social-list">{socials.map(({ name, handle, url, Icon }) => <a href={url} key={name} target="_blank" rel="noreferrer"><Icon size={17} /><span>{name}</span><small>{handle}</small><ArrowUpRight size={15} /></a>)}</div>
         </div>
       </section>
-fix/portfolio-design-and-logo
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-6 py-10 font-mono text-sm text-muted-foreground">
         <span className="size-8 shrink-0 overflow-hidden rounded-lg border-2 border-foreground shadow-[2px_2px_0_var(--color-primary)]">
           <img src="/codecontenu-logo.svg" alt="" className="size-full object-cover" />
@@ -416,7 +415,7 @@ fix/portfolio-design-and-logo
             </div>
           </section>
         </div>
-      )} main
+      )}
     </main>
   );
 }
