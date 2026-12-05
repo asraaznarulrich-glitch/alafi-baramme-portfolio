@@ -907,42 +907,6 @@ body {
   .site-shell footer {
     width: calc(100% - 40px);
   }
-/* Correctif final du paquet de cartes : éventail serré puis distribution au scroll */
-.projects-section .project-deck {
-  height: 850px !important;
-  overflow: visible;
-}
-.projects-section .project-deck-card {
-  cursor: pointer;
-  animation: none !important;
-  transition: box-shadow 250ms ease !important;
-  transform-origin: 50% 92%;
-  backface-visibility: hidden;
-}
-.projects-section .project-deck-card:not(.is-front) .project-description,
-.projects-section .project-deck-card:not(.is-front) .tag-list,
-.projects-section .project-deck-card:not(.is-front) .project-footer {
-  opacity: 0;
-}
-.projects-section .project-deck-card.is-dealt .project-description,
-.projects-section .project-deck-card.is-dealt .tag-list,
-.projects-section .project-deck-card.is-dealt .project-footer {
-  opacity: 1;
-  transition: opacity 220ms ease;
-}
-.projects-section .project-deck-card.is-dealt {
-  pointer-events: auto;
-  user-select: auto;
-}
-.projects-section .project-deck-card:not(.is-dealt):not(.is-front) {
-  pointer-events: none;
-  user-select: none;
-}
-@media (max-width: 600px) {
-  .projects-section .project-deck { height: 850px !important; }
-}
-
-
 /* Menu hamburger centré dans l'en-tête */
 .site-header { position: sticky; top: 0; z-index: 100; }
 .nav-wrap { position: relative; }
@@ -992,135 +956,62 @@ body {
 }
 
 
-/* Galerie circulaire : les cartes orbitent lentement, sans effet escalier */
-.projects-section .project-deck.project-orbit {
+
+/* Galerie projets — éventail stable, cartes visibles et redistribution lente */
+.projects-section .project-deck {
   position: relative;
   width: min(1180px, 100%);
-  height: 730px !important;
-  margin: 18px auto 0;
+  height: 500px;
+  margin: 12px auto 0;
   overflow: visible;
   isolation: isolate;
   perspective: 1400px;
 }
-.projects-section .project-orbit .project-deck-card {
+.projects-section .project-deck-card {
   position: absolute;
-  top: 50% !important;
-  left: 50% !important;
-  width: 280px !important;
-  height: 390px !important;
+  top: 4px;
+  left: calc(50% - 150px);
+  width: 300px;
+  height: 420px;
   min-height: 0;
-  transform-origin: center center;
-  transition: transform 1800ms cubic-bezier(.2,.72,.25,1), box-shadow 900ms ease !important;
+  padding: 26px;
+  transform-origin: 50% 92%;
+  transition: transform 1500ms cubic-bezier(.22,.72,.2,1), box-shadow 1200ms ease;
   will-change: transform;
   backface-visibility: hidden;
-  cursor: pointer;
+  box-shadow: 0 18px 38px rgba(34,43,91,.14);
 }
-.projects-section .project-orbit .project-deck-card.is-front {
-  box-shadow: 0 28px 65px rgba(44, 48, 125, .24);
+.projects-section .project-deck-card.is-front {
+  box-shadow: 0 26px 55px rgba(34,43,91,.22);
 }
-.projects-section .project-orbit .project-deck-card.is-target {
-  border-color: rgba(81, 89, 223, .7);
-}
-.projects-section .project-orbit .project-deck-card:not(.is-front) {
-  pointer-events: auto;
-}
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-description,
-.projects-section .project-orbit .project-deck-card:not(.is-front) .tag-list,
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-footer {
-  opacity: 0;
-  transition: opacity 450ms ease;
-}
-.projects-section .project-orbit .project-deck-card.is-front .project-description,
-.projects-section .project-orbit .project-deck-card.is-front .tag-list,
-.projects-section .project-orbit .project-deck-card.is-front .project-footer {
-  opacity: 1;
-  transition: opacity 650ms ease;
-}
-.projects-section .project-orbit .project-deck-card:not(.is-front) h3,
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-topline,
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-symbol,
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-tagline {
-  opacity: 1;
-}
-.projects-section .project-orbit .project-deck-card:not(.is-front) .project-actions {
-  display: none;
-}
-.projects-section .project-orbit .project-deck-card:not(.is-front) {
+.projects-section .project-deck-card:not(.is-front) {
+  pointer-events: none;
   user-select: none;
-}
-@media (max-width: 600px) {
-  .projects-section .project-deck.project-orbit {
-    width: 100%;
-    height: 660px !important;
-    margin-top: 4px;
-  }
-  .projects-section .project-orbit .project-deck-card {
-    width: 190px !important;
-    height: 320px !important;
-    padding: 18px;
-    border-radius: 20px;
-  }
-  .projects-section .project-orbit .project-deck-card h3 {
-    font-size: 21px;
-  }
-  .projects-section .project-orbit .project-deck-card .project-symbol {
-    margin-top: 18px;
-  }
-  .projects-section .project-orbit .project-deck-card:not(.is-front) .project-symbol {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .projects-section .project-orbit .project-deck-card {
-    transition: none !important;
-  }
-}
-
-
-/* Présentation finale des projets : éventail fixe, sans orbite automatique */
-.projects-section .project-deck.project-orbit,
-.projects-section .project-deck {
-  height: 500px !important;
-  overflow: visible;
-}
-.projects-section .project-deck-card {
-  top: 4px !important;
-  left: calc(50% - 150px) !important;
-  width: 300px !important;
-  height: 420px !important;
-  transform-origin: 50% 92% !important;
-  transition: transform 900ms cubic-bezier(.2,.72,.2,1), box-shadow 700ms ease !important;
 }
 .projects-section .project-deck-card:not(.is-front) .project-description,
 .projects-section .project-deck-card:not(.is-front) .tag-list,
 .projects-section .project-deck-card:not(.is-front) .project-footer {
-  opacity: 0 !important;
+  opacity: 0;
+}
+.projects-section .project-deck-card .project-description,
+.projects-section .project-deck-card .tag-list,
+.projects-section .project-deck-card .project-footer {
+  transition: opacity 500ms ease;
 }
 @media (max-width: 600px) {
-  .projects-section .project-deck { height: 410px !important; }
+  .projects-section .project-deck {
+    width: 100%;
+    height: 410px;
+    margin-top: 4px;
+  }
   .projects-section .project-deck-card {
-    top: 5px !important;
-    left: calc(50% - 105px) !important;
-    width: 210px !important;
-    height: 360px !important;
-    padding: 20px !important;
+    top: 5px;
+    left: calc(50% - 105px);
+    width: 210px;
+    height: 360px;
+    padding: 20px;
   }
 }
-
-/* Galerie en éventail : les six cartes se redistribuent en douceur */
-.projects-section .project-deck {
-  height: 500px !important;
-  overflow: visible !important;
-}
-.projects-section .project-deck-card {
-  transition: transform 1000ms cubic-bezier(.22,.72,.2,1), box-shadow 700ms ease !important;
-  will-change: transform;
-}
-@media (max-width: 600px) {
-  .projects-section .project-deck { height: 410px !important; }
-  .projects-section .project-deck-card {
-    width: 210px !important;
-    height: 360px !important;
-    left: calc(50% - 105px) !important;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .projects-section .project-deck-card { transition: none !important; }
 }
