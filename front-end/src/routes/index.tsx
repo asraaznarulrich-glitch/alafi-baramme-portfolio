@@ -434,7 +434,7 @@ function Index() {
             <div className="project-modal-label">Compétences et points clés</div>
             <div className="tag-list">{selectedProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
             <div className="project-modal-actions">
-              <a className="button-primary" href={selectedProject.url} target="_blank" rel="noreferrer">Explorer le site <ArrowUpRight size={16} /></a>
+              {selectedProject.url ? <a className="button-primary" href={selectedProject.url} target="_blank" rel="noreferrer">Explorer le site <ArrowUpRight size={16} /></a> : <span className="button-secondary" aria-disabled="true">Lien du site à ajouter</span>}
               <a className="button-secondary" href={`mailto:${EMAIL}?subject=${encodeURIComponent("Discutons de mon projet web")}`}>Créer un projet similaire</a>
             </div>
           </section>
