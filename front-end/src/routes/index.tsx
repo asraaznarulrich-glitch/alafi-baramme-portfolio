@@ -16,7 +16,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const EMAIL = "contact@codecontenu.com";
+const EMAIL = "asraaznarulrich@gmail.com";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "https://alafi-baramme-portfolio.onrender.com").replace(/\\/$/, "");
 const GITHUB = "https://github.com/asraaznarulrich-glitch";
 const CHANNEL = "https://youtube.com/@codecontenu";
 const REEL = "https://www.facebook.com/share/r/1DuzDqNbik/";
@@ -90,6 +91,35 @@ function Index() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
+  const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
+  const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
+  const [isSending, setIsSending] = useState(false);
+
+  const updateContactField = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setContactForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  };
+
+  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSending) return;
+    setIsSending(true);
+    setContactStatus({ type: "", message: "" });
+    try {
+      const response = await fetch(API_BASE_URL + "/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contactForm),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "L'envoi a échoué. Réessayez.");
+      setContactForm({ name: "", email: "", subject: "", message: "", website: "" });
+      setContactStatus({ type: "success", message: "Merci ! Ton message a bien été envoyé. Je te répondrai dès que possible." });
+    } catch (error) {
+      setContactStatus({ type: "error", message: error instanceof Error ? error.message : "Une erreur est survenue. Réessaie plus tard." });
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   useEffect(() => {
     const updateDeckSize = () => setIsMobileDeck(window.innerWidth <= 600);
@@ -277,7 +307,19 @@ function Index() {
           <img src="/codecontenu-logo.svg" alt="" className="contact-logo" />
           <p className="section-kicker">ON CRÉE QUELQUE CHOSE ?</p>
           <h2>Une bonne idée mérite<br />de prendre forme.</h2>
-          <a href={"mailto:" + EMAIL} className="contact-button"><Mail size={18} /> Me contacter <ArrowUpRight size={17} /></a>
+          <p className="contact-intro">Décris-moi ton projet, ta question ou ta proposition. Je te répondrai par e-mail.</p>
+          <form className="contact-form" onSubmit={submitContactForm}>
+            <div className="contact-form-grid">
+              <label>Nom complet<input name="name" value={contactForm.name} onChange={updateContactField} autoComplete="name" maxLength={100} required placeholder="Ton nom" /></label>
+              <label>Adresse e-mail<input name="email" type="email" value={contactForm.email} onChange={updateContactField} autoComplete="email" maxLength={254} required placeholder="ton@email.com" /></label>
+            </div>
+            <label>Sujet<input name="subject" value={contactForm.subject} onChange={updateContactField} maxLength={150} required placeholder="De quoi souhaites-tu parler ?" /></label>
+            <label>Ton message<textarea name="message" value={contactForm.message} onChange={updateContactField} rows={6} maxLength={5000} required placeholder="Présente-moi ton besoin ou ton idée..." /></label>
+            <label className="contact-honeypot" aria-hidden="true">Ne pas remplir<input name="website" value={contactForm.website} onChange={updateContactField} tabIndex={-1} autoComplete="off" /></label>
+            <button className="contact-submit" type="submit" disabled={isSending}>{isSending ? "Envoi en cours..." : "Envoyer mon message"} <ArrowUpRight size={17} /></button>
+            {contactStatus.message && <p className={"contact-feedback " + contactStatus.type} role="status" aria-live="polite">{contactStatus.message}</p>}
+            <p className="contact-privacy">Tes coordonnées servent uniquement à répondre à ta demande.</p>
+          </form>
           <div className="social-list">{socials.map(({ name, handle, url, Icon }) => <a href={url} key={name} target="_blank" rel="noreferrer"><Icon size={17} /><span>{name}</span><small>{handle}</small><ArrowUpRight size={15} /></a>)}</div>
         </div>
       </section>
