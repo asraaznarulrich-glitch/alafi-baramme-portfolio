@@ -230,7 +230,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="projets" className="section-block projects-section" style={{ "--project-progress": projectScrollProgress } as React.CSSProperties}>
+      <section id="projets" className="section-block projects-section">
         <div className="content-width">
           <div className="section-heading" style={{ opacity: 1 - projectScrollProgress, transform: `translateY(${-28 * projectScrollProgress}px)`, maxHeight: `${180 * (1 - projectScrollProgress)}px`, marginBottom: `${34 * (1 - projectScrollProgress)}px`, overflow: "hidden", pointerEvents: projectScrollProgress > 0.92 ? "none" : "auto" }}>
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
