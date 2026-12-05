@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
 });
 
 const EMAIL = "asraaznarulrich@gmail.com";
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "https://alafi-baramme-portfolio.onrender.com").replace(/\\/$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "https://alafi-baramme-portfolio.onrender.com").replace(/\/$/, "");
 const GITHUB = "https://github.com/asraaznarulrich-glitch";
 const CHANNEL = "https://youtube.com/@codecontenu";
 const REEL = "https://www.facebook.com/share/r/1DuzDqNbik/";
