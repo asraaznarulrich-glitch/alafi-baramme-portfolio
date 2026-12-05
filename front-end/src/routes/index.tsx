@@ -236,30 +236,30 @@ function Index() {
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className="project-deck" style={{ height: `${455 + 390 * projectScrollProgress}px` }} aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
+          <div className="project-deck" style={{ height: "850px" }} aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
             {projects.map((project, index) => {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
-              const center = (projects.length - 1) / 2;
-              const position = relativeIndex - center;
+              const fanOrder = [0, -1, 1, -2, 2];
+              const position = fanOrder[relativeIndex];
+              const cardProgress = Math.max(0, Math.min(1, (projectScrollProgress - relativeIndex * 0.14) / 0.42));
+              const isDealt = cardProgress > 0.88;
+              const fanX = position * (isMobileDeck ? 28 : 76);
+              const fanY = Math.abs(position) * (isMobileDeck ? 4 : 10);
+              const fanRotation = position * (isMobileDeck ? 5 : 7);
+              const dropY = relativeIndex * (isMobileDeck ? 88 : 92);
+              const x = fanX * (1 - cardProgress);
+              const y = fanY * (1 - cardProgress) + dropY * cardProgress;
+              const rotation = fanRotation * (1 - cardProgress);
               return (
                 <article
-                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}`}
+                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}${isDealt ? " is-dealt" : ""}`}
                   key={project.name}
                   style={{
                     zIndex: projects.length - relativeIndex,
-                    transform: (() => {
-                      const cardProgress = Math.max(0, Math.min(1, (projectScrollProgress - relativeIndex * 0.105) / 0.58));
-                      const fanX = position * (isMobileDeck ? 48 : 215);
-                      const fanY = Math.abs(position) * 5;
-                      const fanRotation = position * (isMobileDeck ? 7 : 4);
-                      const dropY = index * (isMobileDeck ? 78 : 92);
-                      const x = fanX * (1 - cardProgress);
-                      const y = fanY * (1 - cardProgress) + dropY * cardProgress;
-                      const rotation = fanRotation * (1 - cardProgress);
-                      return `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`;
-                    })(),
+                    transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`,
+                    pointerEvents: relativeIndex === 0 || isDealt ? "auto" : "none",
                   }}
-                  aria-hidden={relativeIndex !== 0}
+                  aria-hidden={relativeIndex !== 0 && !isDealt}
                 >
                   <div className="project-topline"><span>0{index + 1}</span><span>{project.type}</span></div>
                   <div className="project-symbol">{index === 0 ? <Code2 size={27} /> : index === 1 ? <Sparkles size={27} /> : <Code2 size={27} />}</div>
