@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ArrowUpRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ArrowUpRight, ArrowLeft, ArrowRight, Pause, Play, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,6 +90,8 @@ const questions = [
 function Index() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
@@ -142,7 +144,7 @@ function Index() {
     observer.observe(projectsSection);
 
     const rotation = window.setInterval(() => {
-      if (!document.hidden && isVisible) {
+      if (isAutoPlaying && !document.hidden && isVisible) {
         setActiveProjectIndex((current) => (current + 1) % projects.length);
       }
     }, 5000);
@@ -151,7 +153,19 @@ function Index() {
       observer.disconnect();
       window.clearInterval(rotation);
     };
-  }, []);
+  }, [isAutoPlaying]);
+
+  const showPreviousProject = () => setActiveProjectIndex((current) => (current - 1 + projects.length) % projects.length);
+  const showNextProject = () => setActiveProjectIndex((current) => (current + 1) % projects.length);
+  const handleProjectTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const distance = event.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(distance) > 45) {
+      if (distance > 0) showPreviousProject();
+      else showNextProject();
+    }
+    touchStartX.current = null;
+  };
 
   return (
     <main className="site-shell">
@@ -218,7 +232,7 @@ function Index() {
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className="project-deck" aria-label="Éventail des cinq projets, rotation automatique toutes les cinq secondes">
+          <div className="project-deck" aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
             {projects.map((project, index) => {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
               const center = (projects.length - 1) / 2;
@@ -244,7 +258,16 @@ function Index() {
               );
             })}
           </div>
-          <p className="project-deck-hint"><span className="project-deck-indicator" /> Les projets défilent automatiquement toutes les 5 secondes</p>
+          <div className="project-deck-controls" aria-label="Commandes de la galerie">
+            <button type="button" className="deck-arrow" onClick={showPreviousProject} aria-label="Projet précédent"><ArrowLeft size={18} /></button>
+            <div className="deck-pagination" aria-label="Choisir un projet">
+              {projects.map((project, index) => <button key={project.name} type="button" className={`deck-dot${index === activeProjectIndex ? " is-active" : ""}`} onClick={() => setActiveProjectIndex(index)} aria-label={`Afficher le projet ${project.name}`} aria-current={index === activeProjectIndex ? "true" : undefined} />)}
+            </div>
+            <button type="button" className="deck-arrow deck-play" onClick={() => setIsAutoPlaying((playing) => !playing)} aria-label={isAutoPlaying ? "Mettre en pause le défilement" : "Reprendre le défilement"}>{isAutoPlaying ? <Pause size={17} /> : <Play size={17} />}</button>
+            <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
+          </div>
+          <p className="project-deck-hint"><span className="project-deck-indicator" /> {isAutoPlaying ? "Défilement automatique · toutes les 5 secondes" : "Défilement en pause · navigation manuelle"} · Glisse pour explorer</p>
+          <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
         </div>
       </section>
 
