@@ -759,6 +759,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   overflow: visible;
 }
 .projects-section .project-deck-card {
+  cursor: pointer;
   animation: none !important;
   transition: box-shadow 250ms ease !important;
   transform-origin: 50% 92%;
