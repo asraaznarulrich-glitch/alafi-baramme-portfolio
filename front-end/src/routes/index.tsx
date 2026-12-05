@@ -1,14 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
- fix/portfolio-design-and-logo
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Code2, Video, Sparkles, Mail } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent } from "react";
+import { ArrowUpRight, ArrowLeft, ArrowRight, Code2, Video, Sparkles, Github, Instagram, Youtube, X, Menu } from "lucide-react";
 
 import videoAsset from "@/assets/codecontenu_presentation.mp4.asset.json";
 import { checkApiHealth } from "@/lib/api";
-        
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent } from "react";
-import { ArrowUpRight, ArrowLeft, ArrowRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
- main
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -104,6 +99,7 @@ function Index() {
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const updateContactField = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setContactForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -180,27 +176,6 @@ function Index() {
   };
 
   return (
-fix/portfolio-design-and-logo
-    <main className="site-shell min-h-screen bg-background text-foreground">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 font-mono text-sm">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="size-10 shrink-0 overflow-hidden rounded-xl border-2 border-foreground shadow-[3px_3px_0_var(--color-primary)]">
-            <img
-              src="/codecontenu-logo.svg"
-              alt="Logo Codecontenu : cœur en boucle bleu et violet"
-              className="size-full object-cover"
-            />
-          </span>
-          <span className="font-bold">codecontenu</span>
-        </Link>
-        <div className="flex gap-6 text-muted-foreground">
-          <a href="#videos" className="hover:text-primary">vidéos</a>
-          <a href="#projets" className="hidden hover:text-primary sm:inline">projets</a>
-          <a href="#services" className="hover:text-primary">services</a>
-          <a href="#boutique" className="hidden hover:text-primary sm:inline">boutique</a>
-          <a href="#liens" className="hover:text-primary">liens</a>
-        </div>
-      </nav>
     <main className="site-shell">
       <header className="site-header">
         <nav className="nav-wrap" aria-label="Navigation principale">
@@ -208,17 +183,31 @@ fix/portfolio-design-and-logo
             <img src="/codecontenu-logo.svg" alt="Logo Codecontenu" className="brand-logo" />
             <span>codecontenu<span className="brand-dot">.</span></span>
           </Link>
-          <div className="nav-links">
-            <a href="#projets">Projets</a>
-            <a href="#presentation">À propos</a>
-            <a href="#services">Services</a>
-            <a href="#liens">Réseaux</a>
+          <div className="center-menu">
+            <button
+              type="button"
+              className={`center-menu-toggle${isMenuOpen ? " is-open" : ""}`}
+              aria-expanded={isMenuOpen}
+              aria-controls="portfolio-main-menu"
+              aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              onClick={() => setIsMenuOpen((open) => !open)}
+            >
+              {isMenuOpen ? <X size={21} /> : <Menu size={22} />}
+              <span>MENU</span>
+            </button>
+            {isMenuOpen && (
+              <div className="center-menu-panel" id="portfolio-main-menu">
+                <a href="#presentation" onClick={() => setIsMenuOpen(false)}>À propos <span>01</span></a>
+                <a href="#projets" onClick={() => setIsMenuOpen(false)}>Projets réalisés <span>02</span></a>
+                <a href="#services" onClick={() => setIsMenuOpen(false)}>Services <span>03</span></a>
+                <a href="#liens" onClick={() => setIsMenuOpen(false)}>Réseaux & liens <span>04</span></a>
+                <a href={`mailto:${EMAIL}`} onClick={() => setIsMenuOpen(false)}>Me contacter <ArrowUpRight size={15} /></a>
+              </div>
+            )}
           </div>
-          <a className="nav-contact" href={"mailto:" + EMAIL}>Me contacter <ArrowUpRight size={16} /></a>
+          <a className="nav-contact" href={`mailto:${EMAIL}`}>Me contacter <ArrowUpRight size={16} /></a>
         </nav>
       </header>
-main
-
       <section className="hero-section">
         <div className="content-width hero-grid">
           <div className="hero-copy">
