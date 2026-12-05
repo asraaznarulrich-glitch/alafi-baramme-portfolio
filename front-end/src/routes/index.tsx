@@ -258,7 +258,7 @@ function Index() {
           </div>
           <div className="video-frame">
             <video
-              src="/videos/codecontenu-presentation.mp4"
+              src={API_BASE_URL + "/api/media/portfolio"}
               controls
               playsInline
               preload="none"
