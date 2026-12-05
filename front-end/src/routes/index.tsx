@@ -260,6 +260,20 @@ function Index() {
                     pointerEvents: relativeIndex === 0 || isDealt ? "auto" : "none",
                   }}
                   aria-hidden={relativeIndex !== 0 && !isDealt}
+                  role="link"
+                  tabIndex={relativeIndex === 0 ? 0 : -1}
+                  aria-label={`Ouvrir le projet ${project.name} dans un nouvel onglet`}
+                  onClick={(event) => {
+                    if ((event.target as HTMLElement).closest("a, button")) return;
+                    window.open(project.url, "_blank", "noopener,noreferrer");
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      window.open(project.url, "_blank", "noopener,noreferrer");
+                    }
+                  }}
                 >
                   <div className="project-topline"><span>0{index + 1}</span><span>{project.type}</span></div>
                   <div className="project-symbol">{index === 0 ? <Code2 size={27} /> : index === 1 ? <Sparkles size={27} /> : <Code2 size={27} />}</div>
