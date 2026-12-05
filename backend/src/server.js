@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { createServer } from "node:http";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, rename, stat } from "node:fs/promises";
