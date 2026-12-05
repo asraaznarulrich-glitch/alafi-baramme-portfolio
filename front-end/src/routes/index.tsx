@@ -78,6 +78,15 @@ const projects = [
     host: "leftsend.base44.app",
     tags: ["Application web", "Base44"],
   },
+  {
+    type: "Application web",
+    name: "Application de la probabilité",
+    tagline: "Application de la probabilité",
+    description: "Projet ajouté à la sélection. Le lien de lancement sera associé dès qu'il sera fourni.",
+    url: "",
+    host: "Lien à ajouter",
+    tags: ["Probabilités", "Application"],
+  },
 ];
 const services = [
   { Icon: Code2, title: "Développement web", text: "Des sites et applications rapides, accessibles et adaptés à ton activité." },
@@ -96,6 +105,8 @@ function Index() {
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
   const [projectScrollProgress, setProjectScrollProgress] = useState(0);
+  const [isProjectsVisible, setIsProjectsVisible] = useState(false);
+  const probabilityProjectIndex = projects.findIndex((project) => project.name === "Application de la probabilité");
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
@@ -162,6 +173,25 @@ function Index() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+
+  useEffect(() => {
+    const section = document.getElementById("projets");
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsProjectsVisible(entry.isIntersecting),
+      { threshold: 0.18 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isProjectsVisible || activeProjectIndex === probabilityProjectIndex) return;
+    const interval = window.setInterval(() => {
+      setActiveProjectIndex((current) => current === probabilityProjectIndex ? current : (current + 1) % projects.length);
+    }, 10000);
+    return () => window.clearInterval(interval);
+  }, [isProjectsVisible, activeProjectIndex, probabilityProjectIndex]);
 
   const showPreviousProject = () => setActiveProjectIndex((current) => (current - 1 + projects.length) % projects.length);
   const showNextProject = () => setActiveProjectIndex((current) => (current + 1) % projects.length);
@@ -255,39 +285,33 @@ function Index() {
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className="project-deck" style={{ height: "850px" }} aria-label="Galerie interactive des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if (event.key === " " || event.key === "Enter") { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
+          <div className={`project-deck project-orbit${isProjectsVisible ? " is-running" : ""}`} aria-label="Galerie circulaire des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if ((event.key === " " || event.key === "Enter") && projects[activeProjectIndex].url) { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
             {projects.map((project, index) => {
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
-              const fanOrder = [0, -1, 1, -2, 2];
-              const position = fanOrder[relativeIndex];
-              const cardProgress = Math.max(0, Math.min(1, (projectScrollProgress - relativeIndex * 0.14) / 0.42));
-              const isDealt = cardProgress > 0.88;
-              const fanX = position * (isMobileDeck ? 28 : 76);
-              const fanY = Math.abs(position) * (isMobileDeck ? 4 : 10);
-              const fanRotation = position * (isMobileDeck ? 5 : 7);
-              const dropY = relativeIndex * (isMobileDeck ? 88 : 92);
-              const x = fanX * (1 - cardProgress);
-              const y = fanY * (1 - cardProgress) + dropY * cardProgress;
-              const rotation = fanRotation * (1 - cardProgress);
+              const angle = (relativeIndex / projects.length) * Math.PI * 2 - Math.PI / 2;
+              const radiusX = isMobileDeck ? 118 : 390;
+              const radiusY = isMobileDeck ? 205 : 275;
+              const x = Math.cos(angle) * radiusX;
+              const y = Math.sin(angle) * radiusY;
               return (
                 <article
-                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}${isDealt ? " is-dealt" : ""}`}
+                  className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}${index === probabilityProjectIndex ? " is-target" : ""}`}
                   key={project.name}
                   style={{
-                    zIndex: projects.length - relativeIndex,
-                    transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`,
-                    pointerEvents: relativeIndex === 0 || isDealt ? "auto" : "none",
+                    zIndex: relativeIndex === 0 ? 20 : 10 - Math.round(Math.abs(Math.cos(angle)) * 5),
+                    transform: `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0)`,
+                    pointerEvents: "auto",
                   }}
-                  aria-hidden={relativeIndex !== 0 && !isDealt}
-                  role="link"
-                  tabIndex={relativeIndex === 0 ? 0 : -1}
-                  aria-label={`Ouvrir le projet ${project.name} dans un nouvel onglet`}
+                  aria-hidden={relativeIndex !== 0}
+                  role={project.url ? "link" : "group"}
+                  tabIndex={relativeIndex === 0 && project.url ? 0 : -1}
+                  aria-label={project.url ? `Ouvrir le projet ${project.name} dans un nouvel onglet` : project.name}
                   onClick={(event) => {
-                    if ((event.target as HTMLElement).closest("a, button")) return;
+                    if (!project.url || (event.target as HTMLElement).closest("a, button")) return;
                     window.open(project.url, "_blank", "noopener,noreferrer");
                   }}
                   onKeyDown={(event) => {
-                    if (event.target !== event.currentTarget) return;
+                    if (event.target !== event.currentTarget || !project.url) return;
                     if (event.key === "Enter") {
                       event.preventDefault();
                       window.open(project.url, "_blank", "noopener,noreferrer");
@@ -300,7 +324,7 @@ function Index() {
                   <p className="project-tagline">{project.tagline}</p>
                   <p className="project-description">{project.description}</p>
                   <div className="tag-list">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                  <div className="project-footer"><span>{project.host}</span><div className="project-actions"><button type="button" className="project-details-button" onClick={() => setSelectedProject(project)} tabIndex={relativeIndex === 0 ? 0 : -1}>Découvrir ce projet <ArrowUpRight size={15} /></button><a href={project.url} target="_blank" rel="noreferrer" tabIndex={relativeIndex === 0 ? 0 : -1}>Ouvrir le site <ArrowUpRight size={16} /></a></div></div>
+                  <div className="project-footer"><span>{project.host}</span><div className="project-actions"><button type="button" className="project-details-button" onClick={() => setSelectedProject(project)} tabIndex={relativeIndex === 0 ? 0 : -1}>Découvrir ce projet <ArrowUpRight size={15} /></button>{project.url && <a href={project.url} target="_blank" rel="noreferrer" tabIndex={relativeIndex === 0 ? 0 : -1}>Ouvrir le site <ArrowUpRight size={16} /></a>}</div></div>
                 </article>
               );
             })}
@@ -312,7 +336,7 @@ function Index() {
             </div>
             <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
           </div>
-          <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les cartes suivent ton défilement · Glisse pour explorer</p>
+          <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les projets tournent lentement · Un projet toutes les 10 secondes</p>
           <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
         </div>
       </section>
