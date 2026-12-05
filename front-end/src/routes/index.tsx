@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type TouchEvent } from "react";
 import { ArrowUpRight, ArrowLeft, ArrowRight, Pause, Play, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -157,7 +157,7 @@ function Index() {
 
   const showPreviousProject = () => setActiveProjectIndex((current) => (current - 1 + projects.length) % projects.length);
   const showNextProject = () => setActiveProjectIndex((current) => (current + 1) % projects.length);
-  const handleProjectTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+  const handleProjectTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     if (touchStartX.current === null) return;
     const distance = event.changedTouches[0].clientX - touchStartX.current;
     if (Math.abs(distance) > 45) {
