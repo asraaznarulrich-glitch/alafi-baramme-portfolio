@@ -104,6 +104,7 @@ const questions = [
 function Index() {
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const [projectOrder, setProjectOrder] = useState(() => projects.map((_, index) => index));
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
   const [projectScrollProgress, setProjectScrollProgress] = useState(0);
@@ -143,6 +144,25 @@ function Index() {
     updateDeckSize();
     window.addEventListener("resize", updateDeckSize);
     return () => window.removeEventListener("resize", updateDeckSize);
+  }, []);
+
+  useEffect(() => {
+    const shuffleProjects = () => {
+      setProjectOrder((current) => {
+        const next = [...current];
+        for (let index = next.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
+        }
+        if (next.every((projectId, index) => projectId === current[index])) {
+          next.push(next.shift() as number);
+        }
+        return next;
+      });
+      setActiveProjectIndex(0);
+    };
+    const intervalId = window.setInterval(shuffleProjects, 9000);
+    return () => window.clearInterval(intervalId);
   }, []);
 
   useEffect(() => {
@@ -253,7 +273,7 @@ function Index() {
             <p>Codecontenu est mon espace de création. J'y rassemble le développement web, l'expérimentation et la pédagogie pour rendre les outils numériques plus accessibles.</p>
             <p>Mon approche : comprendre le besoin, construire une solution claire, puis documenter et partager le chemin.</p>
             <div className="stats-row">
-              <div><strong>05</strong><span>projets présentés</span></div>
+              <div><strong>06</strong><span>projets présentés</span></div>
               <div><strong>03</strong><span>domaines de création</span></div>
               <div><strong>01</strong><span>objectif : créer utile</span></div>
             </div>
@@ -267,8 +287,9 @@ function Index() {
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
             <p>Chaque projet part d’un besoin : présenter une activité, simplifier une organisation ou donner vie à une idée. Explore les réalisations et parlons de la tienne.</p>
           </div>
-          <div className="project-deck" aria-label="Galerie circulaire des projets" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if ((event.key === " " || event.key === "Enter") && projects[activeProjectIndex].url) { event.preventDefault(); setSelectedProject(projects[activeProjectIndex]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
-            {projects.map((project, index) => {
+          <div className="project-deck" aria-label="Galerie de projets en éventail" tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowLeft") showPreviousProject(); if (event.key === "ArrowRight") showNextProject(); if ((event.key === " " || event.key === "Enter") && projects[projectOrder[activeProjectIndex]].url) { event.preventDefault(); setSelectedProject(projects[projectOrder[activeProjectIndex]]); } }} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleProjectTouchEnd}>
+            {projectOrder.map((projectId, index) => {
+              const project = projects[projectId];
               const relativeIndex = (index - activeProjectIndex + projects.length) % projects.length;
               const fanOrder = [0, -1, 1, -2, 2, 3];
               const position = fanOrder[relativeIndex] ?? relativeIndex;
@@ -283,7 +304,7 @@ function Index() {
                   className={`project-card project-deck-card${relativeIndex === 0 ? " is-front" : ""}`}
                   key={project.name}
                   style={{
-                    zIndex: relativeIndex === 0 ? 20 : 10 - Math.round(Math.abs(Math.cos(angle)) * 5),
+                    zIndex: relativeIndex === 0 ? 20 : 10 - Math.abs(position),
                     transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotation}deg)`,
                     pointerEvents: relativeIndex === 0 ? "auto" : "none",
                   }}
@@ -317,12 +338,12 @@ function Index() {
           <div className="project-deck-controls" aria-label="Commandes de la galerie">
             <button type="button" className="deck-arrow" onClick={showPreviousProject} aria-label="Projet précédent"><ArrowLeft size={18} /></button>
             <div className="deck-pagination" aria-label="Choisir un projet">
-              {projects.map((project, index) => <button key={project.name} type="button" className={`deck-dot${index === activeProjectIndex ? " is-active" : ""}`} onClick={() => setActiveProjectIndex(index)} aria-label={`Afficher le projet ${project.name}`} aria-current={index === activeProjectIndex ? "true" : undefined} />)}
+              {projectOrder.map((projectId, index) => { const project = projects[projectId]; return <button key={project.name} type="button" className={`deck-dot${index === activeProjectIndex ? " is-active" : ""}`} onClick={() => setActiveProjectIndex(index)} aria-label={`Afficher le projet ${project.name}`} aria-current={index === activeProjectIndex ? "true" : undefined} />; })}
             </div>
             <button type="button" className="deck-arrow" onClick={showNextProject} aria-label="Projet suivant"><ArrowRight size={18} /></button>
           </div>
           <p className="project-deck-hint" style={{ opacity: 1 - projectScrollProgress, pointerEvents: projectScrollProgress > 0.9 ? "none" : "auto" }}><span className="project-deck-indicator" /> Les projets sont présentés en éventail · Glisse ou utilise les flèches pour explorer</p>
-          <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[activeProjectIndex].name}</p>
+          <p className="sr-only" aria-live="polite" aria-atomic="true">Projet {activeProjectIndex + 1} sur {projects.length} : {projects[projectOrder[activeProjectIndex]].name}</p>
         </div>
       </section>
 
