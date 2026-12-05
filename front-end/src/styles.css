@@ -751,3 +751,37 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition: none !important;
   }
 }
+
+
+/* Correctif final du paquet de cartes : éventail serré puis distribution au scroll */
+.projects-section .project-deck {
+  height: 850px !important;
+  overflow: visible;
+}
+.projects-section .project-deck-card {
+  transition: box-shadow 250ms ease !important;
+  transform-origin: 50% 92%;
+  backface-visibility: hidden;
+}
+.projects-section .project-deck-card:not(.is-front) .project-description,
+.projects-section .project-deck-card:not(.is-front) .tag-list,
+.projects-section .project-deck-card:not(.is-front) .project-footer {
+  opacity: 0;
+}
+.projects-section .project-deck-card.is-dealt .project-description,
+.projects-section .project-deck-card.is-dealt .tag-list,
+.projects-section .project-deck-card.is-dealt .project-footer {
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+.projects-section .project-deck-card.is-dealt {
+  pointer-events: auto;
+  user-select: auto;
+}
+.projects-section .project-deck-card:not(.is-dealt):not(.is-front) {
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 600px) {
+  .projects-section .project-deck { height: 850px !important; }
+}
