@@ -753,7 +753,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
-fix/portfolio-design-and-logo
 /* Codecontenu — unified visual system */
 :root {
   --background: oklch(0.985 0.008 265);
@@ -908,7 +907,6 @@ body {
   .site-shell footer {
     width: calc(100% - 40px);
   }
-=======
 /* Correctif final du paquet de cartes : éventail serré puis distribution au scroll */
 .projects-section .project-deck {
   height: 850px !important;
@@ -942,7 +940,6 @@ body {
 }
 @media (max-width: 600px) {
   .projects-section .project-deck { height: 850px !important; }
-main
 }
 
 
@@ -1107,5 +1104,23 @@ main
     width: 210px !important;
     height: 360px !important;
     padding: 20px !important;
+  }
+}
+
+/* Galerie en éventail : les six cartes se redistribuent en douceur */
+.projects-section .project-deck {
+  height: 500px !important;
+  overflow: visible !important;
+}
+.projects-section .project-deck-card {
+  transition: transform 1000ms cubic-bezier(.22,.72,.2,1), box-shadow 700ms ease !important;
+  will-change: transform;
+}
+@media (max-width: 600px) {
+  .projects-section .project-deck { height: 410px !important; }
+  .projects-section .project-deck-card {
+    width: 210px !important;
+    height: 360px !important;
+    left: calc(50% - 105px) !important;
   }
 }
