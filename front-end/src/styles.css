@@ -692,3 +692,40 @@ button, a { -webkit-tap-highlight-color: transparent; }
   opacity: 1;
   transition: opacity 350ms ease;
 }
+
+
+/* Cartes pilotées par le scroll : distribution à la descente, éventail au retour */
+.projects-section .project-deck-card:nth-child(1) { transition-delay: 360ms; }
+.projects-section .project-deck-card:nth-child(2) { transition-delay: 270ms; }
+.projects-section .project-deck-card:nth-child(3) { transition-delay: 180ms; }
+.projects-section .project-deck-card:nth-child(4) { transition-delay: 90ms; }
+.projects-section .project-deck-card:nth-child(5) { transition-delay: 0ms; }
+
+.projects-section.is-spread .project-deck-card:nth-child(1) { transition-delay: 0ms; }
+.projects-section.is-spread .project-deck-card:nth-child(2) { transition-delay: 90ms; }
+.projects-section.is-spread .project-deck-card:nth-child(3) { transition-delay: 180ms; }
+.projects-section.is-spread .project-deck-card:nth-child(4) { transition-delay: 270ms; }
+.projects-section.is-spread .project-deck-card:nth-child(5) { transition-delay: 360ms; }
+
+.projects-section.is-spread .project-deck-card {
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+.projects-section .section-heading {
+  will-change: opacity, transform;
+}
+.projects-section.is-spread .section-heading {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  .projects-section.is-spread .project-deck { height: 790px; }
+  .projects-section.is-spread .project-deck-card {
+    left: calc(50% - 105px);
+    width: 210px;
+    height: 360px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-section .project-deck-card,
+  .projects-section .section-heading { transition: none !important; }
+}
