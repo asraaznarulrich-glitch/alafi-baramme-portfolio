@@ -1,16 +1,15 @@
 import { createServer } from "node:http";
+import nodemailer from "nodemailer";
 
 const PORT = Number(process.env.PORT || 4000);
-const FRONTEND_URL = process.env.FRONTEND_URL;
+const FRONTEND_URL = process.env.FRONTEND_URL || "https://codecontenu4.netlify.app";
 const CONTACT_TO = process.env.CONTACT_TO || "asraaznarulrich@gmail.com";
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL;
 
 function setCorsHeaders(request, response) {
   const origin = request.headers.origin;
-  const allowedOrigin = !origin || origin === FRONTEND_URL || origin === "https://codecontenu4.netlify.app" ? origin || "*" : null;
-  if (allowedOrigin) {
-    response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+  const allowed = !origin || origin === FRONTEND_URL;
+  if (allowed) {
+    response.setHeader("Access-Control-Allow-Origin", origin || FRONTEND_URL);
     response.setHeader("Vary", "Origin");
   }
   response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -50,19 +49,32 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function createMailer() {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
+
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: Number(SMTP_PORT || 465),
+    secure: String(process.env.SMTP_SECURE || "true") === "true",
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  });
+}
+
 const server = createServer(async (request, response) => {
   setCorsHeaders(request, response);
   if (request.method === "OPTIONS") { response.writeHead(204); response.end(); return; }
-  const pathname = new URL(request.url || "/", "http://localhost").pathname;
 
+  const pathname = new URL(request.url || "/", "http://localhost").pathname;
   if (request.method === "GET" && pathname === "/") {
-    sendJson(response, 200, { name: "Alafi Portfolio API", status: "running", message: "Le backend est opérationnel.", health: "/api/health" });
+    sendJson(response, 200, { name: "Alafi Portfolio API", status: "running", health: "/api/health" });
     return;
   }
   if (request.method === "GET" && pathname === "/api/health") {
     sendJson(response, 200, { status: "ok", service: "alafi-portfolio-api" });
     return;
   }
+
   if (request.method === "POST" && pathname === "/api/contact") {
     try {
       const data = await readJson(request);
@@ -71,42 +83,39 @@ const server = createServer(async (request, response) => {
 
       const name = clean(data.name, 100);
       const email = clean(data.email, 254);
-      const subject = clean(data.subject, 150);
+      const subject = clean(data.subject, 150).replace(/[\r\n]+/g, " ");
       const message = clean(data.message, 5000);
       if (!name || !email || !subject || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         sendJson(response, 400, { error: "Veuillez vérifier les champs du formulaire." });
         return;
       }
-      if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
-        sendJson(response, 503, { error: "Le service de messagerie n'est pas encore configuré. Réessayez plus tard." });
+
+      const transporter = createMailer();
+      if (!transporter) {
+        sendJson(response, 503, { error: "La messagerie du site n'est pas encore configurée." });
         return;
       }
 
-      const responseFromResend = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: RESEND_FROM_EMAIL,
-          to: [CONTACT_TO],
-          reply_to: email,
-          subject: "[Portfolio] " + subject,
-          text: "Nom : " + name + "\nEmail : " + email + "\nSujet : " + subject + "\n\n" + message,
-          html: "<h2>Nouveau message depuis le portfolio</h2><p><b>Nom :</b> " + escapeHtml(name) + "</p><p><b>Email :</b> " + escapeHtml(email) + "</p><p><b>Sujet :</b> " + escapeHtml(subject) + "</p><p>" + escapeHtml(message).replace(/\n/g, "<br>") + "</p>",
-        }),
+      const textBody = "Nouveau message depuis le portfolio Codecontenu\n\nNom : " + name +
+        "\nE-mail : " + email + "\nSujet : " + subject + "\n\nMessage :\n" + message;
+
+      await transporter.sendMail({
+        from: { name: "Portfolio Codecontenu", address: process.env.SMTP_USER },
+        to: CONTACT_TO,
+        replyTo: { name, address: email },
+        subject: "[Portfolio] " + subject,
+        text: textBody,
+        html: "<h2>Nouveau message depuis le portfolio</h2><p><b>Nom :</b> " + escapeHtml(name) +
+          "</p><p><b>E-mail :</b> " + escapeHtml(email) + "</p><p><b>Sujet :</b> " + escapeHtml(subject) +
+          "</p><p><b>Message :</b><br>" + escapeHtml(message).replace(/\n/g, "<br>") + "</p>",
       });
-      if (!responseFromResend.ok) {
-        const details = await responseFromResend.text();
-        console.error("Resend error:", responseFromResend.status, details);
-        sendJson(response, 502, { error: "Impossible d'envoyer le message pour le moment." });
-        return;
-      }
+
       sendJson(response, 200, { success: true, message: "Message envoyé." });
-      return;
     } catch (error) {
-      console.error("Contact endpoint error:", error);
-      sendJson(response, 400, { error: "La demande n'a pas pu être traitée." });
-      return;
+      console.error("Contact email error:", error);
+      sendJson(response, 502, { error: "Le message n'a pas pu être envoyé. Réessayez plus tard." });
     }
+    return;
   }
 
   sendJson(response, 404, { error: "Route introuvable", path: pathname });
