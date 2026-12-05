@@ -12,14 +12,45 @@ const MEDIA_DIR = process.env.MEDIA_DIR || "/var/data/media";
 const MEDIA_FILE = join(MEDIA_DIR, "codecontenu-presentation.mp4");
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
+const contactAttempts = new Map();
+const CONTACT_WINDOW_MS = 10 * 60 * 1000;
+const CONTACT_MAX_ATTEMPTS = 5;
+
+function setSecurityHeaders(response) {
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("X-Frame-Options", "DENY");
+  response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  response.setHeader("Cache-Control", "no-store");
+}
+
 function setCorsHeaders(request, response) {
   const origin = request.headers.origin;
   if (!origin || origin === FRONTEND_URL) {
-    response.setHeader("Access-Control-Allow-Origin", origin || FRONTEND_URL);
+    if (origin) response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Vary", "Origin");
   }
   response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, OPTIONS");
   response.setHeader("Access-Control-Allow-Headers", "Content-Type, X-Media-Upload-Token");
+}
+
+function isOriginAllowed(request) {
+  const origin = request.headers.origin;
+  return !origin || origin === FRONTEND_URL;
+}
+
+function isContactRateLimited(request) {
+  const now = Date.now();
+  const key = request.headers["x-forwarded-for"]?.split(",")[0]?.trim() || request.socket.remoteAddress || "unknown";
+  const previous = contactAttempts.get(key) || [];
+  const recent = previous.filter((timestamp) => now - timestamp < CONTACT_WINDOW_MS);
+  if (recent.length >= CONTACT_MAX_ATTEMPTS) {
+    contactAttempts.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  contactAttempts.set(key, recent);
+  return false;
 }
 
 function sendJson(response, status, payload) {
@@ -67,8 +98,17 @@ function createMailer() {
 }
 
 const server = createServer(async (request, response) => {
+  setSecurityHeaders(response);
   setCorsHeaders(request, response);
-  if (request.method === "OPTIONS") { response.writeHead(204); response.end(); return; }
+  if (request.method === "OPTIONS") {
+    if (!isOriginAllowed(request)) { response.writeHead(403); response.end(); return; }
+    response.writeHead(204); response.end(); return;
+  }
+  if ((request.method === "POST" || request.method === "PUT") && !isOriginAllowed(request)) {
+    sendJson(response, 403, { error: "Origine non autorisée." });
+    request.resume();
+    return;
+  }
 
   const pathname = new URL(request.url || "/", "http://localhost").pathname;
   if (request.method === "GET" && pathname === "/") {
@@ -147,6 +187,11 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && pathname === "/api/contact") {
+    if (isContactRateLimited(request)) {
+      sendJson(response, 429, { error: "Trop de tentatives. Réessaie dans quelques minutes." });
+      request.resume();
+      return;
+    }
     try {
       const data = await readJson(request);
       if (clean(data.website, 200)) { sendJson(response, 200, { success: true }); return; }
