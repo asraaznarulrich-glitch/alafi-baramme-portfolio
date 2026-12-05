@@ -8,7 +8,7 @@ const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL;
 
 function setCorsHeaders(request, response) {
   const origin = request.headers.origin;
-  const allowedOrigin = !origin || origin.endsWith(".netlify.app") || origin === FRONTEND_URL ? origin || "*" : null;
+  const allowedOrigin = !origin || origin === FRONTEND_URL || origin === "https://codecontenu4.netlify.app" ? origin || "*" : null;
   if (allowedOrigin) {
     response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
     response.setHeader("Vary", "Origin");
