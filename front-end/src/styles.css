@@ -603,3 +603,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .contact-privacy { margin: 0; color: #c3c8ec; font-size: 11px; text-align: center; }
 .contact-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
 @media (max-width: 600px) { .contact-form-grid { grid-template-columns: 1fr; } .contact-form { padding: 18px; } }
+
+
+/* Galerie projets — commandes accessibles et navigation tactile */
+.project-deck:focus-visible { outline: 3px solid rgba(81,89,223,.35); outline-offset: 8px; border-radius: 22px; }
+.project-deck-controls { display:flex; align-items:center; justify-content:center; gap:16px; margin: 18px auto 0; }
+.deck-arrow { display:grid; place-items:center; width:42px; height:42px; border:1px solid #e2e5f2; border-radius:50%; background:#fff; color:#4149c7; cursor:pointer; box-shadow:0 5px 16px rgba(31,39,87,.07); transition:transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease; }
+.deck-arrow:hover { transform:translateY(-2px); background:#5159df; color:#fff; box-shadow:0 8px 20px rgba(81,89,223,.2); }
+.deck-arrow:focus-visible, .deck-dot:focus-visible { outline:3px solid rgba(81,89,223,.35); outline-offset:4px; }
+.deck-pagination { display:flex; align-items:center; justify-content:center; gap:9px; }
+.deck-dot { width:8px; height:8px; padding:0; border:0; border-radius:99px; background:#d8dbea; cursor:pointer; transition:width .25s ease, background .25s ease; }
+.deck-dot.is-active { width:25px; background:#5159df; }
+.project-deck { touch-action:pan-y; }
+@media (max-width:600px) {
+  .project-deck-controls { gap:13px; margin-top:14px; }
+  .deck-arrow { width:40px; height:40px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .deck-arrow, .deck-dot { transition:none !important; }
+}
