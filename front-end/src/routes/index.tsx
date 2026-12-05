@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowUpRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -95,11 +95,11 @@ function Index() {
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
 
-  const updateContactField = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const updateContactField = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setContactForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitContactForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSending) return;
     setIsSending(true);
