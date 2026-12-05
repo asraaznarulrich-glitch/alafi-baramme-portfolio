@@ -622,3 +622,62 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion:reduce) {
   .deck-arrow, .deck-dot { transition:none !important; }
 }
+
+
+/* Déploiement au scroll : les cartes quittent l'éventail et descendent en cascade */
+.projects-section .section-heading {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.7,.2,1), margin 520ms ease;
+}
+.projects-section.is-spread .section-heading {
+  opacity: 0;
+  transform: translateY(-34px);
+  pointer-events: none;
+  margin-bottom: 0;
+  height: 0;
+  overflow: hidden;
+}
+.projects-section.is-spread .project-deck {
+  height: 850px;
+  transition: height 850ms cubic-bezier(.2,.7,.2,1);
+}
+.projects-section.is-spread .project-deck-card {
+  left: calc(50% - 150px);
+  transform: translate3d(0, var(--spread-y), 0) rotate(0deg) !important;
+  transition: transform 780ms cubic-bezier(.2,.7,.2,1), box-shadow 500ms ease;
+}
+.projects-section.is-spread .project-deck-card:nth-child(1) { --spread-y: 0px; z-index: 5; transition-delay: 0ms; }
+.projects-section.is-spread .project-deck-card:nth-child(2) { --spread-y: 92px; z-index: 4; transition-delay: 90ms; }
+.projects-section.is-spread .project-deck-card:nth-child(3) { --spread-y: 184px; z-index: 3; transition-delay: 180ms; }
+.projects-section.is-spread .project-deck-card:nth-child(4) { --spread-y: 276px; z-index: 2; transition-delay: 270ms; }
+.projects-section.is-spread .project-deck-card:nth-child(5) { --spread-y: 368px; z-index: 1; transition-delay: 360ms; }
+.projects-section.is-spread .project-deck-card:not(.is-front) .project-description,
+.projects-section.is-spread .project-deck-card:not(.is-front) .tag-list,
+.projects-section.is-spread .project-deck-card:not(.is-front) .project-footer {
+  opacity: 0;
+}
+.projects-section.is-spread .project-deck-controls,
+.projects-section.is-spread .project-deck-hint { opacity: 0; pointer-events: none; }
+.project-deck-controls, .project-deck-hint {
+  transition: opacity 300ms ease;
+}
+@media (max-width: 600px) {
+  .projects-section.is-spread .project-deck { height: 790px; }
+  .projects-section.is-spread .project-deck-card {
+    left: calc(50% - 105px);
+    width: 210px;
+    height: 360px;
+  }
+  .projects-section.is-spread .project-deck-card:nth-child(1) { --spread-y: 0px; }
+  .projects-section.is-spread .project-deck-card:nth-child(2) { --spread-y: 88px; }
+  .projects-section.is-spread .project-deck-card:nth-child(3) { --spread-y: 176px; }
+  .projects-section.is-spread .project-deck-card:nth-child(4) { --spread-y: 264px; }
+  .projects-section.is-spread .project-deck-card:nth-child(5) { --spread-y: 352px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projects-section .section-heading,
+  .projects-section.is-spread .project-deck,
+  .projects-section.is-spread .project-deck-card,
+  .project-deck-controls, .project-deck-hint { transition: none !important; }
+}
