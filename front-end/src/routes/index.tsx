@@ -2,8 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Code2, Video, Sparkles, Mail, Github, Instagram, Youtube, X } from "lucide-react";
 
-import { checkApiHealth } from "@/lib/api";
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -89,7 +87,6 @@ const questions = [
 ];
 
 function Index() {
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
   const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
@@ -102,18 +99,28 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    const rotation = window.setInterval(() => {
-      setActiveProjectIndex((current) => (current + 1) % projects.length);
-    }, 5000);
-    return () => window.clearInterval(rotation);
-  }, []);
+    const projectsSection = document.getElementById("projets");
+    if (!projectsSection || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  useEffect(() => {
-    const controller = new AbortController();
-    checkApiHealth(controller.signal)
-      .then((health) => setApiOnline(health.status === "ok"))
-      .catch(() => setApiOnline(false));
-    return () => controller.abort();
+    let isVisible = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(projectsSection);
+
+    const rotation = window.setInterval(() => {
+      if (!document.hidden && isVisible) {
+        setActiveProjectIndex((current) => (current + 1) % projects.length);
+      }
+    }, 5000);
+
+    return () => {
+      observer.disconnect();
+      window.clearInterval(rotation);
+    };
   }, []);
 
   return (
@@ -143,10 +150,6 @@ function Index() {
             <div className="hero-actions">
               <a href="#projets" className="button-primary">Découvrir mes projets <ArrowUpRight size={17} /></a>
               <a href={"mailto:" + EMAIL} className="button-secondary">Parlons de ton idée</a>
-            </div>
-            <div className="api-status" aria-live="polite">
-              <span className={"status-dot " + (apiOnline === null ? "status-pending" : apiOnline ? "status-online" : "status-offline")} />
-              {apiOnline === null ? "Vérification du serveur…" : apiOnline ? "Services en ligne" : "Service momentanément indisponible"}
             </div>
           </div>
           <div className="hero-art" aria-label="Identité visuelle Codecontenu">
@@ -228,7 +231,7 @@ function Index() {
               src="/videos/codecontenu-presentation.mp4"
               controls
               playsInline
-              preload="metadata"
+              preload="none"
               className="presentation-video"
               aria-label="Vidéo de présentation Codecontenu"
             />
