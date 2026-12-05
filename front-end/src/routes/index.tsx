@@ -93,6 +93,7 @@ function Index() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const touchStartX = useRef<number | null>(null);
   const [isMobileDeck, setIsMobileDeck] = useState(false);
+  const [isProjectsSpread, setIsProjectsSpread] = useState(false);
   const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [contactStatus, setContactStatus] = useState({ type: "", message: "" });
   const [isSending, setIsSending] = useState(false);
@@ -128,6 +129,38 @@ function Index() {
     updateDeckSize();
     window.addEventListener("resize", updateDeckSize);
     return () => window.removeEventListener("resize", updateDeckSize);
+  }, []);
+
+  useEffect(() => {
+    const section = document.getElementById("projets");
+    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const rect = section.getBoundingClientRect();
+      const movingDown = window.scrollY > lastY;
+      lastY = window.scrollY;
+
+      // On approche en descendant : les cartes se déploient vers le bas.
+      if (movingDown && rect.top < window.innerHeight * 0.72 && rect.bottom > window.innerHeight * 0.22) {
+        setIsProjectsSpread(true);
+      }
+      // Dès que le visiteur remonte, le paquet se reforme en éventail.
+      if (!movingDown && rect.top < window.innerHeight * 0.9) {
+        setIsProjectsSpread(false);
+      }
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -226,7 +259,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="projets" className="section-block projects-section">
+      <section id="projets" className={`section-block projects-section${isProjectsSpread ? " is-spread" : ""}`}>
         <div className="content-width">
           <div className="section-heading">
             <div><p className="section-kicker">02 — SÉLECTION DE TRAVAUX</p><h2>Des idées mises en ligne.</h2></div>
