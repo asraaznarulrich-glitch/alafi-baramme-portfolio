@@ -944,3 +944,52 @@ body {
   .projects-section .project-deck { height: 850px !important; }
 main
 }
+
+
+/* Menu hamburger centré dans l'en-tête */
+.site-header { position: sticky; top: 0; z-index: 100; }
+.nav-wrap { position: relative; }
+.center-menu { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 110; }
+.center-menu-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 0 17px; border: 1px solid rgba(91,87,160,.18);
+  border-radius: 999px; background: rgba(255,255,255,.94); color: #343b9b;
+  box-shadow: 0 8px 24px rgba(39,43,103,.10); cursor: pointer;
+  font: 700 10px "JetBrains Mono", monospace; letter-spacing: .12em;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.center-menu-toggle:hover, .center-menu-toggle.is-open {
+  background: #5159df; color: #fff; box-shadow: 0 10px 28px rgba(81,89,223,.24);
+}
+.center-menu-toggle:focus-visible, .center-menu-panel a:focus-visible {
+  outline: 3px solid rgba(81,89,223,.35); outline-offset: 4px;
+}
+.center-menu-panel {
+  position: absolute; top: calc(100% + 13px); left: 50%; transform: translateX(-50%);
+  display: grid; width: min(300px, calc(100vw - 36px)); padding: 10px;
+  border: 1px solid rgba(91,87,160,.14); border-radius: 18px;
+  background: rgba(255,255,255,.98); box-shadow: 0 22px 60px rgba(30,35,90,.18);
+  backdrop-filter: blur(18px); animation: menu-panel-in .18s ease-out;
+}
+.center-menu-panel a {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 13px 14px; border-radius: 11px; color: #303653;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.center-menu-panel a span { color: #8c91ad; font: 10px "JetBrains Mono", monospace; }
+.center-menu-panel a:hover { background: #f0f1ff; color: #5159df; }
+@keyframes menu-panel-in {
+  from { opacity: 0; transform: translate(-50%, -7px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 640px) {
+  .nav-wrap { min-height: 54px; }
+  .center-menu-toggle { min-height: 42px; padding: 0 13px; }
+  .center-menu-toggle span { display: none; }
+  .nav-contact { font-size: 0; gap: 0; }
+  .nav-contact svg { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .center-menu-panel { animation: none; }
+  .center-menu-toggle { transition: none; }
+}
